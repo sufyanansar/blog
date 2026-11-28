@@ -51,7 +51,7 @@
     cv.setAttribute('aria-hidden', 'true');
     host.insertBefore(cv, host.firstChild);
     var ctx = cv.getContext('2d');
-    var W = 0, H = 0, textRight = 0, dpr = 1, parts = [], startMs = 0, running = false, visible = true;
+    var W = 0, H = 0, midY = 0, textRight = 0, dpr = 1, parts = [], startMs = 0, running = false, visible = true;
 
     function build() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -59,12 +59,16 @@
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       // Right edge of the actual text in the banner, so the network sits in the free space beside it.
       var hr = host.getBoundingClientRect(); textRight = 0;
-      host.querySelectorAll('h1, p, .eyebrow, .byline, .back').forEach(function (el) {
+      var phone = W < 700, h1 = host.querySelector('h1');
+      host.querySelectorAll(phone ? 'h1, .eyebrow, .back' : 'h1, p, .eyebrow, .byline, .back').forEach(function (el) {
         var rg = document.createRange(); rg.selectNodeContents(el);
         textRight = Math.max(textRight, rg.getBoundingClientRect().right - hr.left);
       });
-      textRight += 24;
-      var count = W < 700 ? 1300 : 2200;
+      textRight += phone ? 12 : 24;
+      // On phones the network sits beside the headline, vertically centred on it.
+      var h1r = h1 ? h1.getBoundingClientRect() : hr;
+      midY = phone ? (h1r.top + h1r.bottom) / 2 - hr.top : H / 2;
+      var count = W < 700 ? 1500 : 2200;
       parts = [];
       for (var i = 0; i < count; i++) {
         var np = NET[i % NET.length], ang = Math.random() * 6.283, rad = 260 + Math.random() * 200;
@@ -72,7 +76,7 @@
           sx: 500 + Math.cos(ang) * rad, sy: 500 + Math.sin(ang) * rad,
           nx: np.x + (Math.random() - .5) * 1.8, ny: np.y + (Math.random() - .5) * 1.8,
           node: np.node, layer: np.layer,
-          r: (W < 700 ? 1.0 : 1.15) + Math.random() * .55,
+          r: (W < 700 ? .8 : 1.15) + Math.random() * (W < 700 ? .4 : .55),
           ph: Math.random() * 6.283,
           delay: (np.layer / 3) * .45 + Math.random() * .3
         });
@@ -82,11 +86,12 @@
     function draw(ms) {
       if (!startMs) startMs = ms;
       var t = reduce ? 6 : (ms - startMs) / 1000;
-      var room = W - textRight, wide = W >= 900 && room >= 280;
-      var size = wide ? Math.min(room * 0.86, H * 0.86, 520) : Math.min(W * 0.9, H * 0.9);
+      var room = W - textRight, phone = W < 700;
+      var wide = phone ? room >= 110 : (W >= 900 && room >= 280);
+      var size = !wide ? Math.min(W * 0.9, H * 0.9) : phone ? Math.min(room * 1.05, 210) : Math.min(room * 0.86, H * 0.86, 520);
       var sc = size / 1000;
       var cx = wide ? textRight + room / 2 : W / 2;
-      var cy = H / 2;
+      var cy = wide ? Math.max(size * .5, midY) : H / 2;
       var wave = ((t * 0.85) % 4.4) - 0.5; // forward pass across layers 0..3
 
       host.classList.toggle('nn-narrow', !wide);
