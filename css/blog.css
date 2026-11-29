@@ -104,7 +104,7 @@ h1, h2 { text-wrap: balance; }
 @media (max-width: 699px) {
   .hero h1 { font-size: 27px; line-height: 1.12; max-width: 60%; }
   .hero .eyebrow { font-size: 11px; }
-  .article-head h1 { font-size: 34px; max-width: 60%; }
+  .article-head h1 { font-size: 34px; }
 }
 
 @media (max-width: 540px) {
