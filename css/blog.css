@@ -93,7 +93,7 @@ h1, h2 { text-wrap: balance; }
 .closing { margin-top: 2.4em; padding: clamp(28px, 4vw, 40px); border-radius: 20px; background: var(--forest); color: var(--on-dark); }
 .closing p { margin: 0; }
 .closing .big { color: #fff; font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; line-height: 1.25; letter-spacing: -.015em; }
-.closing .big span { color: var(--lime); }
+.closing .big span { color: #fff; }
 .closing .small { margin-top: 12px; font-size: 15px; }
 
 /* Footer */
